@@ -278,3 +278,4 @@ dialog:has(.bound) p:not(.small){font-size:clamp(20px,3vmin,26px)}
  .chapter p{font-size:clamp(17px,3.3dvh,23px)}
 }
 
+@media(min-aspect-ratio: 6/5) and (max-aspect-ratio: 17/10){.home .charlie{left:4.5%}}

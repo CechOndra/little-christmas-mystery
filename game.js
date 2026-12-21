@@ -108,10 +108,41 @@ function header(title=''){
  return '<header><div class="left">'+left+library+'</div><strong>'+title+'</strong><aside>'+soundButton()+round('help','Help')+'</aside></header>'
 }
 const heart='<svg class="heart" viewBox="0 0 64 64"><path d="M32 57C-26 20 17 -11 31 16C44 -14 93 13 32 57Z" stroke="#211918" stroke-width="4" fill="#ff5246"/><path d="M13 21q1-5 6-5" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>'
+function searchFriend(){
+ return `<svg class="charlie" style="position:absolute;height:auto" viewBox="12 -2 392 512" role="img" aria-label="Charlie Brown looking for clues">
+ <defs>
+ <filter id="sunshirt" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 .315 1 -.39 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
+ <clipPath id="upper"><path d="M0 0H267V303H260V418L90 426V300H0Z"/></clipPath>
+ </defs>
+ <ellipse cx="187" cy="488" rx="136" ry="13" fill="#263e17" opacity=".27"/>
+ <g stroke="#150f0a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#fee4cd" d="M130 411l-6 55h40l7-55m20-5 5 54h38l-6-53"/>
+ <path fill="#ffdb31" d="M127 444l39-3-3 24h-39Zm68-4 37-1 2 21h-38Z"/>
+ <path fill="#a65a12" d="M165 455q-25-8-46 1c-16 0-47 8-47 25q0 12 16 12l83-3q10-2 5-18Zm30-3q18-6 40 0c22 1 57 8 57 25q0 10-13 11l-80 1q-12-2-9-18Z"/>
+ <path fill="none" stroke-width="4" d="M75 484q22 5 100-2m18-2q75 3 97-1m-180-17 8 9m5-12 8 10m119-13-8 10m-5-11-8 9"/>
+ </g>
+ <g clip-path="url(#upper)">
+ <image href="assets/charlie-source.png" width="344" height="500"/>
+ <svg x="0" y="226" width="344" height="166" viewBox="0 226 344 166" overflow="hidden"><image href="assets/charlie-source.png" width="344" height="500" filter="url(#sunshirt)"/></svg>
+ </g>
+ <path fill="#fee4cd" d="M87 148l143-5-3 31-31 20H120l-32-21Z"/>
+ <g fill="none" stroke="#150e08" stroke-linecap="round" stroke-linejoin="round">
+ <path stroke-width="5.6" d="M119 179q32-34 83-5m-85 0 4 8"/>
+ <path stroke-width="4.3" d="M116 81q10-2 16-9m53 0 14 9"/>
+ <path stroke-width="19" d="M280 309l39-112"/>
+ <circle cx="341" cy="146" r="56" fill="#bdeaff" fill-opacity=".72" stroke-width="10"/>
+ <path stroke="white" stroke-width="8" d="M308 141q3-18 25-27m-25 43 2 5"/>
+ <path fill="#fee4cd" stroke-width="5" d="M259 251L277 252l12-10q6-4 15 1l14 7q9 7 0 14 5 10-4 14 0 11-11 11l-18-6-23 3"/>
+ <path stroke-width="4" d="M318 264l-19-9m15 23-19-9"/>
+ </g></svg>`
+}
+
+
+
 function cover(){
  const word='SNOOPY'.split('').map(l=>'<span>'+l+'</span>').join('')
  return header()+'<section class="title"><div class="over">The Search for</div><h1 aria-label="Snoopy">'+word+'</h1>'+heart+'</section>'+
- '<img class="house" src="assets/house.svg" alt="An empty red doghouse"><img class="charlie" alt="Charlie Brown looking for clues" src="assets/charlie.svg"><img class="bird" alt="Woodstock" src="assets/bird.svg">'+
+ '<img class="house" src="assets/house.svg" alt="An empty red doghouse">' + searchFriend() + '<img class="bird" alt="Woodstock" src="assets/bird.svg">'+
  '<div class="trail">'+icon('paw').repeat(5)+'</div>'+(!s.started?'<p class="opening">It was Christmas Eve, and Snoopy was missing.</p>':'')+'<div class="launch">'+btn('start',icon(s.unlocked?'book':'paw')+(s.unlocked?'Open the book':s.started?'Continue':'Start the search'),'main')+'</div>'
 }
 function stamps(){
