@@ -284,7 +284,7 @@ function lightHint(){
 }
 function finish(){
  return header()+'<div class="greeting"><h2>Merry Christmas!</h2><p>You brought Snoopy home just in time.</p></div>'+
- '<div class="reunion"><img class="cabin" src="assets/christmas-house.svg" alt="The doghouse with its Christmas star"><img class="friend" src="assets/cheer.svg" alt="Charlie Brown smiling"><img class="beagle" src="assets/snoopy.png" alt="Snoopy, safe at home"><img class="buddy" src="assets/bird.svg" alt="Woodstock perched on Snoopy’s head">'+heart+'</div>'+
+ '<div class="reunion"><img class="cabin" src="assets/christmas-house.svg" alt="The doghouse with its Christmas star"><svg class="friend" viewBox="225 195 530 590" role="img" aria-label="Charlie Brown smiling and waving" style="position:absolute;height:auto;overflow:hidden"><defs><filter id="paperWhite" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 -7 0 6.85"/></filter></defs><image href="assets/happy.jpg" width="980" height="980" filter="url(#paperWhite)"/></svg><img class="beagle" src="assets/snoopy.png" alt="Snoopy, safe at home"><img class="buddy" src="assets/bird.svg" alt="Woodstock perched on Snoopy’s head">'+heart+'</div>'+
  '<div class="snowfall" aria-hidden="true"></div>'+round('read','Back to the book','book')
 }
 let currentURL,zoom=false,swipe
@@ -299,7 +299,7 @@ async function loadBook(request,old,dir){
   if(!secret)throw Error('key')
   const bytes=Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
-  let res=await fetch('pages/'+s.page+'.bin')
+  let res=await fetch('pages/'+s.page+'.bin?v=9')
   if(!res.ok)throw Error('fetch')
   let data=await res.arrayBuffer()
   let plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
@@ -354,7 +354,7 @@ function help(){
  'Each tap flips a cross of lights. Diagonal neighbors stay the same. Tap a bulb twice to undo its effect. A star means the bulb is on. Try again resets just the lights.'
  ][s.level]
  if(s.view==='finish')text='Merry Christmas! The book in the bottom corner takes you back to your last page.'
- if(s.view==='book')text='Swipe left or right to turn a page. Tap the magnifier to zoom, then drag to look around. The book button opens your bookmark and parts list. Red outlines show new pieces.'
+ if(s.view==='book')text='Swipe left or right to turn a page. Tap the magnifier to zoom, then drag to look around. The book button opens your bookmark and parts list.'
  popup('A little help','<p>'+text+'</p><p class="small">Progress saves here automatically. Return in this same browser on this iPad. Private tabs and clearing site data can erase your progress.</p>','close','Got it','<div class="actions">'+btn('story','Read the story','quiet')+btn('reset','Start over','quiet')+'</div>')
 }
 function resetGame(fresh){
@@ -424,7 +424,7 @@ function act(a){
   if(s.page===69)return go('finish')
   return turn(s.page===72?s.returnPage||s.furthest:s.page+1)
  }
- if(a==='bookmark')return popup('Your bookmark','<p>You’ve reached page '+s.furthest+' of the build. Your place saves with every turn.</p><div class="actions">'+btn('latest','Page '+s.furthest)+btn('parts','Parts list')+'</div>','close','Keep reading')
+ if(a==='bookmark')return popup('Your bookmark','<p class="small">Build designed by ZengogoBrick</p><p>You’ve reached page '+s.furthest+' of the build. Your place saves with every turn.</p><div class="actions">'+btn('latest','Page '+s.furthest)+btn('parts','Parts list')+'</div>','close','Keep reading')
  if(a==='parts')return s.page===70?modal.close():turn(70)
  if(a==='latest')return s.page===s.furthest?modal.close():turn(s.furthest)
  if(a.startsWith('lamp')){
