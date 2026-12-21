@@ -1,0 +1,11 @@
+Opening music — Peanuts Theme Song
+https://www.youtube.com/watch?v=tcHNHRGPkkw
+
+Winter Swing is an original accompaniment for this game.
+
+Winter Swing uses samples from Salamander Grand Piano by Alexander Holm.
+https://sfzinstruments.github.io/pianos/salamander/
+https://tonejs.github.io/audio/salamander/
+Samples licensed under CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+The samples were trimmed, pitch-shifted, mixed with bass and percussion,
+and rendered with room ambience for Winter Swing.
