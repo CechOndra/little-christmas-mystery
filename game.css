@@ -220,7 +220,7 @@ dialog:has(.bound){width:min(92vw,570px);gap:min(2.5vmin,22px)}
 .empty-house{position:relative;width:min(34vw,23dvh,175px);padding-top:min(7vw,5dvh,36px)}
 .empty-house img:first-child{width:100%;display:block}
 .empty-house img+img{position:absolute;width:25%;left:44%;top:0;transform:rotate(-8deg)}
-dialog:has(.empty-house){width:min(90vw,530px)}
+dialog:has(.empty-house){width:min(90vw,530px);padding-top:32px}
 dialog:has(.bound) .small{max-width:42ch}
 dialog:has(.bound) p:not(.small){font-size:clamp(20px,3vmin,26px)}
 @media(max-height:800px){
@@ -281,11 +281,12 @@ dialog:has(.bound) p:not(.small){font-size:clamp(20px,3vmin,26px)}
 @media(min-aspect-ratio: 6/5) and (max-aspect-ratio: 17/10){.home .charlie{left:4.5%}}
 
 /* Adapt to the usable viewport, including Safari with its bars expanded. */
-.device-note{display:none}
+.tip-bird{width:min(24vw,14dvh)}
+dialog:has(.tip-bird) .small{border-top:2px dashed #dccba6;padding-top:12px}
 @media (max-width:600px), (max-height:500px) and (orientation:landscape){
- .device-note{display:block;border-top:2px dashed #dccba6;padding-top:10px;font:16px/1.3 Nunito}
  dialog{max-height:95dvh}
- dialog:has(.empty-house),dialog:has(.bound){gap:12px;padding:62px 16px 21px}
+ dialog:has(.empty-house),dialog:has(.bound){gap:12px;padding:26px 16px 21px}
+ dialog:has(.bound){padding-top:62px}
  dialog h2{font-size:30px}
  dialog p{font-size:20px}
  .chapter .perch{width:12%;top:-25px;right:0}
@@ -375,10 +376,11 @@ dialog:has(.bound) p:not(.small){font-size:clamp(20px,3vmin,26px)}
  dialog .empty-house{display:none}
  dialog:has(.bound) .bound{display:none}
  dialog:has(.bound) p:not(.small),dialog p{font-size:18px;max-width:65ch}
- dialog:has(.bound) .small,.device-note{max-width:64ch;line-height:1.22}
+ dialog:has(.bound) .small,dialog:has(.tip-bird) .small{max-width:64ch;line-height:1.22}
  dialog .main{font-size:20px;padding:8px 20px}
  dialog h2{font-size:25px}
- .device-note{padding-top:6px}
+ dialog:has(.tip-bird){width:min(92vw,640px);padding:20px 60px;gap:10px}
+ .tip-bird{display:none}
 }
 
 .transfer-button{background:#ffdf57;padding:8px 20px}

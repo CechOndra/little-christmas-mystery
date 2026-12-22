@@ -62,7 +62,10 @@ function go(v){modal.close();toast('');s.view=v;save();draw();window.scrollTo(0,
 function popup(title,body,action='close',caption='Got it',footer=''){
  if(modal.open)modal.close()
  modal.setAttribute('aria-label',title||'A note for you')
- modal.innerHTML=round('close','Close')+(!s.started&&title?soundButton():'')+(title?'<h2>'+title+'</h2>':'')+body+btn(action,caption,'main')+footer
+ const intro=action==='discover'
+ modal.oncancel=intro?event=>event.preventDefault():null
+ const corners=intro?'':round('close','Close')+(!s.started&&title?soundButton():'')
+ modal.innerHTML=corners+(title?'<h2>'+title+'</h2>':'')+body+btn(action,caption,'main')+footer
  modal.showModal()
 }
 let audio
@@ -154,7 +157,11 @@ function lockedCover(){
 function opening(){
  if(s.started||s.view!=='home')return
  const yard='<div class="empty-house" aria-hidden="true"><img src="assets/house.svg" alt=""><img src="assets/bird.svg" alt=""></div>'
- popup('Snoopy is missing!',yard+'<p>It’s Christmas Eve. Snoopy went out to find a star for his doghouse, but he never came home for supper.</p><p class="device-note">You can play on your phone. An iPad gives you more room for puzzles and building steps. To switch devices later, tap ? and choose “Transfer game”.</p>','story','Find out more')
+ popup('Snoopy is missing!',yard+'<p>It’s Christmas Eve. Snoopy went out to find a star for his doghouse, but he never came home for supper.</p>','discover','Find out more')
+}
+function discover(){
+ if(!matchMedia('(max-width:600px), (max-height:500px) and (orientation:landscape)').matches)return story()
+ popup('A little tip','<img class="tip-bird" src="assets/bird.svg" alt=""><p>You can play on your phone. An iPad gives you more room for puzzles.</p><p class="small">To switch devices later, tap <b>?</b> and choose “Transfer game”.</p>','story','Continue')
 }
 function story(){
  const text='<p>Charlie Brown and Woodstock followed Snoopy’s paw prints to the Christmas tree. Underneath it lay his little red book.</p><p>“I bet it tells us how to bring him home!” said Charlie Brown. “Good grief… it’s locked!”</p><p class="small">We believe you’re the one who can unlock the book. There are four puzzles to be solved, each will give you one digit of the code.</p>'
@@ -505,6 +512,7 @@ window.addEventListener('storage',e=>{
 })
 function act(a){
  if(a!=='music'&&s.music)music(true)
+ if(a==='close'&&modal.open&&modal.querySelector('.tip-bird'))return story()
  if(a==='close'){incoming=null;modal.close();return}
  if(a==='accept-game')return acceptTransfer()
  if(a==='transfer')return showTransfer()
@@ -531,6 +539,7 @@ function act(a){
   return popup('The book is locked',lockedCover()+'<p>'+s.level+' of 4 digits found. Each puzzle reveals one digit of the code.</p>'+stamps(),'close',s.view==='play'?'Back to the puzzle':'Back to the search')
  }
  if(a==='mail')return popup('','<p lang="cs">Vím, jak máš ráda Snupiho. A tak když mi jeden malý žlutý ptáček pošeptal, že se Snupi ztratil, a poprosil mě o pomoc, hned jsem věděl, že budeš chtít přiložit ruku k dílu.</p><p lang="cs">Pomůžeš nám ho najít? ♥</p>','close','ANO!')
+ if(a==='discover')return discover()
  if(a==='story')return story()
  if(a==='home'){busy=false;wrong=false;return go('home')}
  if(a==='start'){
