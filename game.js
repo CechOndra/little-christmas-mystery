@@ -154,7 +154,7 @@ function lockedCover(){
 function opening(){
  if(s.started||s.view!=='home')return
  const yard='<div class="empty-house" aria-hidden="true"><img src="assets/house.svg" alt=""><img src="assets/bird.svg" alt=""></div>'
- popup('Snoopy is missing!',yard+'<p>It’s Christmas Eve. Snoopy went out to find a star for his doghouse, but he never came home for supper.</p>','story','Find out more')
+ popup('Snoopy is missing!',yard+'<p>It’s Christmas Eve. Snoopy went out to find a star for his doghouse, but he never came home for supper.</p><p class="device-note">You can play on your phone. An iPad gives you more room for puzzles and building steps. Progress stays on this device in this browser.</p>','story','Find out more')
 }
 function story(){
  const text='<p>Charlie Brown and Woodstock followed Snoopy’s paw prints to the Christmas tree. Underneath it lay his little red book.</p><p>“I bet it tells us how to bring him home!” said Charlie Brown. “Good grief… it’s locked!”</p><p class="small">We believe you’re the one who can unlock the book. There are four puzzles to be solved, each will give you one digit of the code.</p>'
@@ -357,7 +357,7 @@ async function loadBook(request,old,dir){
  }catch(e){
   if(request!==renderId)return
   const keyIssue=e.message==='key'||e.name==='OperationError'
-  $('#paper').innerHTML='<div class="retry">'+(keyIssue?'Scan the original gift QR code on this iPad to open your book.':'This page didn’t load. Check your connection.')+'<br>'+btn('retry','Try again')+'</div>'
+  $('#paper').innerHTML='<div class="retry">'+(keyIssue?'Scan the original gift QR code on this device to open your book.':'This page didn’t load. Check your connection.')+'<br>'+btn('retry','Try again')+'</div>'
  }finally{if(request===renderId)busy=false}
 }
 function turn(n){
@@ -386,7 +386,7 @@ function help(){
  ][s.level]
  if(s.view==='finish')text='Merry Christmas! The book in the bottom corner takes you back to your last page.'
  if(s.view==='book')text='Swipe left or right to turn a page. Tap the magnifier to zoom, then drag to look around. The book button opens your bookmark and parts list.'
- popup('A little help','<p>'+text+'</p><p class="small">Progress saves here automatically. Return in this same browser on this iPad. Private tabs and clearing site data can erase your progress.</p>','close','Got it','<div class="actions">'+btn('story','Read the story','quiet')+btn('reset','Start over','quiet')+'</div>')
+ popup('A little help','<p>'+text+'</p><p class="small">Progress saves here automatically. Return in this same browser on this device. Private tabs and clearing site data can erase your progress.</p>','close','Got it','<div class="actions">'+btn('story','Read the story','quiet')+btn('reset','Start over','quiet')+'</div>')
 }
 function resetGame(fresh){
  s=fresh
