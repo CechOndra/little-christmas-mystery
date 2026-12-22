@@ -281,7 +281,10 @@ dialog:has(.bound) p:not(.small){font-size:clamp(20px,3vmin,26px)}
 @media(min-aspect-ratio: 6/5) and (max-aspect-ratio: 17/10){.home .charlie{left:4.5%}}
 
 /* Adapt to the usable viewport, including Safari with its bars expanded. */
-.tip-bird{width:min(24vw,14dvh)}
+dialog h2[tabindex="-1"]{outline:none}
+dialog:has(.tip-bird){padding-top:28px}
+.tip-bird{width:min(52vw,30dvh);aspect-ratio:520/295;overflow:hidden;mix-blend-mode:multiply}
+.tip-bird img{display:block;width:207.692%;transform:translate(-23%,-67.5%)}
 dialog:has(.tip-bird) .small{border-top:2px dashed #dccba6;padding-top:12px}
 @media (max-width:600px), (max-height:500px) and (orientation:landscape){
  dialog{max-height:95dvh}
@@ -380,7 +383,9 @@ dialog:has(.tip-bird) .small{border-top:2px dashed #dccba6;padding-top:12px}
  dialog .main{font-size:20px;padding:8px 20px}
  dialog h2{font-size:25px}
  dialog:has(.tip-bird){width:min(92vw,640px);padding:20px 60px;gap:10px}
- .tip-bird{display:none}
+ dialog[open]:has(.tip-bird){display:grid;grid-template-columns:28% 1fr;padding:18px}
+ .tip-bird{grid-column:1;grid-row:1/5;width:100%}
+ dialog:has(.tip-bird) .main{justify-self:center}
 }
 
 .transfer-button{background:#ffdf57;padding:8px 20px}
