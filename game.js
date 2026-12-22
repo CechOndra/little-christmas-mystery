@@ -55,7 +55,7 @@ if(/^#[\w-]{43}$/.test(location.hash)){
  secret=location.hash.slice(1)
  try{localStorage.setItem('gift-key',secret)}catch{}
 }
-window.addEventListener('hashchange',()=>{if(/^#[\w-]{43}$/.test(location.hash))location.reload()})
+window.addEventListener('hashchange',()=>{if(/^#[\w-]{43}(?:\.|$)/.test(location.hash))location.reload()})
 let timer,wrong=false,busy=false,renderId=0
 function toast(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2500)}
 function go(v){modal.close();toast('');s.view=v;save();draw();window.scrollTo(0,0)}
@@ -154,7 +154,7 @@ function lockedCover(){
 function opening(){
  if(s.started||s.view!=='home')return
  const yard='<div class="empty-house" aria-hidden="true"><img src="assets/house.svg" alt=""><img src="assets/bird.svg" alt=""></div>'
- popup('Snoopy is missing!',yard+'<p>It’s Christmas Eve. Snoopy went out to find a star for his doghouse, but he never came home for supper.</p><p class="device-note">You can play on your phone. An iPad gives you more room for puzzles and building steps. Progress stays on this device in this browser.</p>','story','Find out more')
+ popup('Snoopy is missing!',yard+'<p>It’s Christmas Eve. Snoopy went out to find a star for his doghouse, but he never came home for supper.</p><p class="device-note">You can play on your phone. An iPad gives you more room for puzzles and building steps. To switch devices later, tap ? and choose “Transfer game”.</p>','story','Find out more')
 }
 function story(){
  const text='<p>Charlie Brown and Woodstock followed Snoopy’s paw prints to the Christmas tree. Underneath it lay his little red book.</p><p>“I bet it tells us how to bring him home!” said Charlie Brown. “Good grief… it’s locked!”</p><p class="small">We believe you’re the one who can unlock the book. There are four puzzles to be solved, each will give you one digit of the code.</p>'
@@ -376,6 +376,102 @@ function draw(dir=0){
  game.innerHTML=({home:cover,letter,play:[pairs,cross,sudoku,lights][s.level],book,finish})[s.view]()
  if(s.view==='book'){busy=true;zoom=false;loadBook(renderId,old,dir)}
 }
+// A snapshot is kept in the URL fragment. Only the current puzzle needs its board.
+const portableViews=['home','letter','play','book','finish']
+function snapshot(){
+ const common=[s.level,portableViews.indexOf(s.view),+!!s.inPuzzle]
+ let board
+ switch(s.level){
+  case 0:board=[s.order.join(''),s.found.join(''),s.first,s.misses];break
+  case 1:board=[Object.keys(answers).map(i=>s.letters[i]||'-').join(''),s.cell,s.word];break
+  case 2:{
+   const notes=s.notes.map(str=>[...str].reduce((mask,n)=>mask|(1<<(+n-1)),0).toString(36)).join('.')
+   board=[s.board.join(''),notes,s.pick,+s.pencil];break
+  }
+  case 3:{
+   const moves=s.lightMoves
+   board=[(moves.length<=64?moves:bulbs.filter(i=>moves.filter(x=>x===i).length%2)).join('')];break
+  }
+  case 4:board=[s.code,+s.unlocked,s.page,s.furthest,s.returnPage||s.furthest];break
+ }
+ return btoa(JSON.stringify([...common,...board])).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function restoreSnapshot(value){
+ function check(test){if(!test)throw Error('Invalid snapshot')}
+ const index=(n,count)=>Number.isInteger(n)&&n>=0&&n<count
+ const matches=(s,re)=>typeof s==='string'&&re.test(s)
+ check(matches(value,/^[\w-]{1,640}$/))
+ const [level,v,inPuzzle,a,b,c,d,e]=JSON.parse(atob(value.replaceAll('-','+').replaceAll('_','/')))
+ check(index(level,5)&&index(v,5)&&index(inPuzzle,2))
+ const view=portableViews[v]
+ const next={...newGame(),level,view,started:true,inPuzzle:!!inPuzzle,themePlayed:true,music:s.music,resetAt:s.resetAt}
+ check(v<3||level===4&&b===1)
+ check(view!=='play'||level<4)
+ switch(level){
+  case 0:
+   check(matches(a,/^[0-5]{12}$/)&&[...a].sort().join('')==='001122334455')
+   check(matches(b,/^[0-5]{0,5}$/)&&new Set(b).size===b.length&&index(d,missLimit))
+   check(c===null||index(c,12)&&!b.includes(a[c]))
+   Object.assign(next,{order:[...a].map(Number),found:[...b].map(Number),first:c,misses:d});break
+  case 1:{
+   const cells=Object.keys(answers)
+   check(matches(a,/^[A-Z-]+$/)&&a.length===cells.length&&index(c,words.length)&&words[c].cells.includes(b))
+   cells.forEach((cell,j)=>{if(a[j]!=='-')next.letters[cell]=a[j]})
+   next.cell=b;next.word=c;break
+  }
+  case 2:{
+   check(matches(a,/^[0-9]{81}$/)&&[...given].every((n,i)=>n==='0'||n===a[i])&&index(c,81)&&index(d,2))
+   const masks=b.split('.')
+   check(masks.length===81)
+   next.notes=masks.map(m=>{
+    const bits=parseInt(m,36)
+    check(index(bits,512)&&bits.toString(36)===m)
+    return [...'123456789'].filter((_,i)=>bits&(1<<i)).join('')
+   })
+   next.board=[...a];next.pick=c;next.pencil=!!d;break
+  }
+  case 3:
+   check(matches(a,/^[0-8]{0,64}$/));next.lightMoves=[...a].map(Number);break
+  case 4:
+   check(matches(a,/^[0-9]{0,4}$/)&&index(b,2)&&index(c-1,72)&&index(d-1,69)&&index(e-1,69)&&[c,d,e].every(Number.isInteger))
+   Object.assign(next,{code:a,unlocked:!!b,page:c,furthest:d,returnPage:e});break
+ }
+ return next
+}
+function showTransfer(){
+ if(!secret)return popup('Gift link needed','<p>Scan the QR code on your gift card in this browser first. Your progress will stay here.</p>')
+ const qr=qrcode(0,'M')
+ qr.addData(location.origin+location.pathname+'#'+secret+'.'+snapshot())
+ qr.make()
+ popup('Play on another device','<div class="transfer"><div class="scan" role="img" aria-label="Private QR code for your saved game">'+qr.createSvgTag(4,16)+'</div><p>Scan with the camera on your other device, then tap <b>Continue here</b>.</p><p class="small">This copies your progress once. Keep this code private.</p></div>','close','Done')
+}
+let incoming
+function offerTransfer(){
+ const hash=location.hash
+ if(!hash.includes('.'))return opening()
+ history.replaceState(null,'',location.pathname+location.search+(secret?'#'+secret:''))
+ try{
+  const match=hash.match(/^#([\w-]{43})\.([\w-]+)$/)
+  const next=restoreSnapshot(match[2])
+  incoming={key:match[1],next}
+  const place=next.view==='finish'?'Merry Christmas!':next.unlocked?(next.page>69?'Parts list':'Page '+next.page):names[next.level]||'The secret book'
+  popup('Continue here?','<p>'+place+'</p><p class="small">Your other device keeps its copy.'+(s.started?' This will replace your saved game on this device.':'')+'</p>','accept-game','Continue here',btn('close','Cancel','quiet'))
+ }catch{
+  popup('Couldnâ€™t read this code','<p>Scan a fresh code from the other device. Your saved game is unchanged.</p>')
+ }
+}
+function acceptTransfer(){
+ if(!incoming)return
+ const {key,next}=incoming
+ incoming=null
+ secret=key
+ history.replaceState(null,'',location.pathname+location.search+'#'+secret)
+ try{localStorage.setItem('gift-key',secret)}catch{$('#warning').hidden=false}
+ s=next
+ setTrack(true);music(true)
+ go(s.view)
+}
+
 function help(){
  let text='Help Charlie Brown and Woodstock find Snoopy. Each puzzle gives you one digit for the lock on a mysterious book.'
  if(s.view==='play')text=[
@@ -386,7 +482,7 @@ function help(){
  ][s.level]
  if(s.view==='finish')text='Merry Christmas! The book in the bottom corner takes you back to your last page.'
  if(s.view==='book')text='Swipe left or right to turn a page. Tap the magnifier to zoom, then drag to look around. The book button opens your bookmark and parts list.'
- popup('A little help','<p>'+text+'</p><p class="small">Progress saves here automatically. Return in this same browser on this device. Private tabs and clearing site data can erase your progress.</p>','close','Got it','<div class="actions">'+btn('story','Read the story','quiet')+btn('reset','Start over','quiet')+'</div>')
+ popup('A little help',(s.started?btn('transfer','Transfer game','transfer-button'):'')+'<p>'+text+'</p><p class="small">Progress saves in this browser. Private tabs and clearing site data can erase it.</p>','close','Got it','<div class="actions">'+btn('story','Read the story','quiet')+btn('reset','Start over','quiet')+'</div>')
 }
 function resetGame(fresh){
  s=fresh
@@ -409,7 +505,9 @@ window.addEventListener('storage',e=>{
 })
 function act(a){
  if(a!=='music'&&s.music)music(true)
- if(a==='close'){modal.close();return}
+ if(a==='close'){incoming=null;modal.close();return}
+ if(a==='accept-game')return acceptTransfer()
+ if(a==='transfer')return showTransfer()
  if(a==='reset'){
   modal.close()
   return popup('Start from the beginning?','<p>This will clear your puzzles, code and bookmark in this browser. The gift link will still work.</p>','close','Keep playing',btn('confirm-reset','Erase progress and restart','quiet danger'))
@@ -524,7 +622,4 @@ document.addEventListener('visibilitychange',()=>{
 setTrack(s.themePlayed)
 music()
 save();draw()
-opening()
-
-
-
+offerTransfer()

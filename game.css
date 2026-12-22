@@ -380,3 +380,20 @@ dialog:has(.bound) p:not(.small){font-size:clamp(20px,3vmin,26px)}
  dialog h2{font-size:25px}
  .device-note{padding-top:6px}
 }
+
+.transfer-button{background:#ffdf57;padding:8px 20px}
+dialog:has(.transfer){width:min(94vw,540px);padding:56px 16px 21px;gap:12px}
+.transfer{display:grid;justify-items:center;gap:10px}
+.scan{width:min(80vw,43dvh,350px);background:white;border-radius:12px;overflow:hidden}
+.scan svg{display:block;width:100%;height:auto}
+.transfer p{font-size:21px}
+.transfer p.small{font-size:16px;max-width:34ch}
+dialog:has(.transfer-button){gap:14px;padding-bottom:30px}
+@media(max-height:500px) and (orientation:landscape){
+ dialog:has(.transfer){width:min(95vw,740px);padding:12px 58px 15px 14px;display:grid;grid-template-columns:1fr 1.2fr;align-items:center}
+ dialog:not([open]):has(.transfer){display:none}
+ .transfer{display:contents}
+ .scan{grid-row:1/5;grid-column:1;width:min(36vw,81dvh);justify-self:center}
+ dialog:has(.transfer) .main{justify-self:center}
+ dialog:has(.transfer-button){width:92vw;gap:8px;padding:12px 60px 24px}
+}
